@@ -47,6 +47,10 @@ if [ -n "${RSYSLOG_DAILY_CALENDAR_VERSION:-}" ]; then
             exit 1
         fi
     fi
+    if [ "${RSYSLOG_DAILY_BUILD_DATE:-}" != "$(TZ=Europe/Berlin date +%F)" ]; then
+        echo "ERROR: rsyslog source preparation crossed local midnight; no daily tarball" >&2
+        exit 1
+    fi
     if [ -n "$CUSTOMBUILD" ] ||
        ! "$RSI_SCRIPTS/stamp_rsyslog_daily_version.sh" "$RSYSLOG_DAILY_CALENDAR_VERSION" configure.ac; then
         echo "ERROR: cannot stamp the rsyslog daily build; refusing fallback" >&2
