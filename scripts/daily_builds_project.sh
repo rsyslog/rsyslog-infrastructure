@@ -34,6 +34,15 @@ else
     GITBRANCH=""
 fi
 
+# The production rsyslog route must always pass the calendar gate.
+if [ "$PROJECT" = rsyslog ] && [ "$PPAREPO" = daily-stable ]; then
+    if [ -n "$CUSTOMBUILD" ]; then
+        echo "ERROR: custom suffixes are not allowed in production rsyslog daily-stable" >&2
+        exit 1
+    fi
+    exec "$RSI_SCRIPTS/daily_builds.sh" "$PROJECT" "$PPAREPO" "$PPABRANCH" "${GITBRANCH:-main}"
+fi
+
 # Print the values for verification
 echo "DAILY BUILD PROJECT FOR: $PROJECT"
 echo "PPAREPO: $PPAREPO"

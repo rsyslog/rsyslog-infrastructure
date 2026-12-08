@@ -7,3 +7,18 @@ Scripts:
 
 daily_tarball*  build the daily source tarballs, based on git
                 main branches
+
+Production rsyslog Daily PPA calendar versions
+---------------------------------------------
+
+The production `daily-stable` route uses one UTC build date for the
+rsyslog tarball and for every distro in the old PPA. The tracked
+`configure.ac` is not committed; only the build checkout is stamped.
+Deploy the compatible `rsyslog-pkg-ubuntu` consumer before this producer.
+If the consumer cannot confirm compatibility, the production rsyslog
+daily stops instead of falling back to cycle-based versioning.
+
+An unchanged source commit is skipped after a successful signed upload
+to all suites. An already allocated calendar version must not be used
+for a different artifact. Failure must not advance the successful-source
+state. Experimental builds and other projects retain their old scheme.
