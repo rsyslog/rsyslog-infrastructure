@@ -11,7 +11,7 @@ daily_tarball*  build the daily source tarballs, based on git
 Production rsyslog Daily PPA calendar versions
 ---------------------------------------------
 
-The production `daily-stable` route uses one UTC build date for the
+The production `daily-stable` route uses one Europe/Berlin build date for the
 rsyslog tarball and for every distro in the old PPA. The tracked
 `configure.ac` is not committed; only the build checkout is stamped.
 Deploy the compatible `rsyslog-pkg-ubuntu` consumer before this producer.
@@ -22,3 +22,9 @@ An unchanged source commit is skipped after a successful signed upload
 to all suites. An already allocated calendar version must not be used
 for a different artifact. Failure must not advance the successful-source
 state. Experimental builds and other projects retain their old scheme.
+
+The production cron runs near 23:30 Europe/Berlin. An Etc/UTC cron host
+uses the two applicable UTC slots (21:30 and 22:30) and allows only the
+slot whose local hour is 23. Run rsyslog before the library jobs, pass
+the expected local date, and refuse a source build that starts after
+midnight rather than silently stamping a different day.

@@ -55,7 +55,14 @@ if project_in_list rsyslog; then
             echo "ERROR: another production rsyslog daily is already running" >&2
             exit 1
         fi
-        day="$(date -u +%y%m.%-d)" || exit 1
+        build_date="$(TZ=Europe/Berlin date +%F)" || exit 1
+        if [ -n "${RSYSLOG_DAILY_EXPECTED_DATE:-}" ] &&
+           [ "$build_date" != "$RSYSLOG_DAILY_EXPECTED_DATE" ]; then
+            echo "ERROR: rsyslog daily start crossed midnight in Europe/Berlin" >&2
+            exit 1
+        fi
+        export RSYSLOG_DAILY_BUILD_DATE="$build_date"
+        day="$(TZ=Europe/Berlin date -d "$build_date" +%y%m.%-d)" || exit 1
         export RSYSLOG_DAILY_CALENDAR_VERSION="8.$day"
         export RSYSLOG_DAILY_STATE="$INFRAHOME/.rsyslog-daily-calendar-state"
         "$RSI_SCRIPTS/daily_tarball_rsyslog.sh" main
