@@ -1,12 +1,14 @@
 echo This script sets up the rsyslog infrastructure...
-if [ ! -f scripts/config.sh ]; then
-    echo "error: config.sh not found in scripts directory!"
+if [ ! -f scripts/.env ]; then
+    echo "error: scripts/.env not found"
+    echo "Copy scripts/.env.example to scripts/.env and fill in the local values."
     echo "check if the directory layout is correct and you are in"
     echo "the right working directory"
     exit 1
 fi
 
-source scripts/config.sh
+export RSI_SCRIPTS="$(pwd)/scripts"
+source "$RSI_SCRIPTS/load-env.sh"
 cd $INFRAHOME/repo
 
 echo cloning repositories

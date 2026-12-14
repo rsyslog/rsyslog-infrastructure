@@ -1,5 +1,5 @@
 #! /bin/bash
-source $RSI_SCRIPTS/config.sh
+source "$RSI_SCRIPTS/load-env.sh"
 
 PROJECT=$1	# Samples:	libestr liblogging libfastjson liblognorm librelp rsyslog
 PPAREPO=$2	# Samples:	daily-stable 

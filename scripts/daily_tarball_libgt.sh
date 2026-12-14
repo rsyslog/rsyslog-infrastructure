@@ -1,6 +1,6 @@
 #! /bin/bash
 # Copyright (C) 2015 by Rainer Gerhards. Released under ASL 2.0
-source $RSI_SCRIPTS/config.sh
+source "$RSI_SCRIPTS/load-env.sh"
 
 # Support custom branch
 GITBRANCH=${1:-"main"}

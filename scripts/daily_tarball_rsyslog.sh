@@ -1,6 +1,6 @@
 #! /bin/bash
 echo check buildenv
-source $RSI_SCRIPTS/config.sh
+source "$RSI_SCRIPTS/load-env.sh"
 
 # Support custom branch
 GITBRANCH=${1:-"main"}
