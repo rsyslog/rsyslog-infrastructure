@@ -1,5 +1,5 @@
 #! /bin/bash
-source $RSI_SCRIPTS/config.sh
+source "$RSI_SCRIPTS/load-env.sh"
 
 # Set commandline args for auto_daily
 # $1 projects, $2 PPA, $3 debian packaging branch, $4 git source branch (optional)

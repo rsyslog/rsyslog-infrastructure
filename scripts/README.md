@@ -8,6 +8,12 @@ Scripts:
 daily_tarball*  build the daily source tarballs, based on git
                 main branches
 
+Environment:
+
+Copy scripts/.env.example to scripts/.env and fill in the local values.
+The build scripts load that file through scripts/load-env.sh.
+INFRAHOME must already be set. Do not commit scripts/.env.
+
 Production rsyslog Daily PPA calendar versions
 ---------------------------------------------
 
