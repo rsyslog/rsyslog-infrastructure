@@ -8,6 +8,10 @@ PPAREPO=${2:-"daily-stable"}
 PPABRANCH=${3:-"v8-stable"}
 GITBRANCH=${4:-""}
 
+# The version names the Berlin calendar day on which the run started. Take the
+# day once, before any work or waiting; the run may continue past midnight.
+run_date="${RSYSLOG_DAILY_START_DATE:-$(TZ=Europe/Berlin date +%F)}"
+
 # Return 0 if word $1 is in the space-separated list PROJECTS
 project_in_list() {
 	local needle=$1
@@ -51,18 +55,13 @@ if project_in_list rsyslog; then
         fi
         # Hold the lock through source generation and all suite uploads.
         exec 9>"$INFRAHOME/.rsyslog-daily-calendar.lock" || exit 1
-        if ! flock -n 9; then
-            echo "ERROR: another production rsyslog daily is already running" >&2
+        # Another run may still be busy. Wait for it instead of dropping this
+        # daily; give up only when that run is most likely hung.
+        if ! flock -w "${RSYSLOG_DAILY_LOCK_WAIT:-7200}" 9; then
+            echo "ERROR: another production rsyslog daily is still running" >&2
             exit 1
         fi
-        build_date="$(TZ=Europe/Berlin date +%F)" || exit 1
-        if [ -n "${RSYSLOG_DAILY_EXPECTED_DATE:-}" ] &&
-           [ "$build_date" != "$RSYSLOG_DAILY_EXPECTED_DATE" ]; then
-            echo "ERROR: rsyslog daily start crossed midnight in Europe/Berlin" >&2
-            exit 1
-        fi
-        export RSYSLOG_DAILY_BUILD_DATE="$build_date"
-        day="$(TZ=Europe/Berlin date -d "$build_date" +%y%m.%-d)" || exit 1
+        day="$(TZ=Europe/Berlin date -d "$run_date" +%y%m.%-d)" || exit 1
         export RSYSLOG_DAILY_CALENDAR_VERSION="8.$day"
         export RSYSLOG_DAILY_STATE="$INFRAHOME/.rsyslog-daily-calendar-state"
         "$RSI_SCRIPTS/daily_tarball_rsyslog.sh" main

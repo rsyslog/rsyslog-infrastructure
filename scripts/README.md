@@ -29,8 +29,15 @@ to all suites. An already allocated calendar version must not be used
 for a different artifact. Failure must not advance the successful-source
 state. Experimental builds and other projects retain their old scheme.
 
-The production cron runs near 23:30 Europe/Berlin. An Etc/UTC cron host
-uses the two applicable UTC slots (21:30 and 22:30) and allows only the
-slot whose local hour is 23. Run rsyslog before the library jobs, pass
-the expected local date, and refuse a source build that starts after
-midnight rather than silently stamping a different day.
+The version is the Europe/Berlin day on which the run starts.
+`cron_starter.sh` fixes that day once and passes it on, so a build that
+continues past midnight keeps its version and is never aborted for that
+reason. rsyslog is built before the libraries. If another production
+rsyslog daily still runs, the new one waits for it (up to two hours).
+
+The production cron starts at 23:30 Europe/Berlin. An Etc/UTC cron host
+uses both UTC slots and tests the local hour in the crontab, which only
+selects the slot. The `timeout` there is only meant to end a hung run, so
+keep it far above the normal build time:
+
+    30 21,22 * * * test "$(TZ=Europe/Berlin date +\%H)" = 23 && timeout --kill-after=20m 20h <scripts>/cron_starter.sh
